@@ -456,8 +456,15 @@ zend_result php_filter_float(PHP_INPUT_FILTER_PARAM_DECL) /* {{{ */
 			ZVAL_DOUBLE(value, (double)lval);
 			break;
 		case IS_DOUBLE:
-			if ((!dval && p - num > 1 && strpbrk(num, "123456789")) || !zend_finite(dval)) {
+			if (!zend_finite(dval)) {
 				goto error;
+			}
+			if (dval == 0.0) {
+				/* Only a non-zero significand can underflow. Ignore digits in the exponent. */
+				const char *digit_or_exponent = strpbrk(num, "123456789eE");
+				if (digit_or_exponent && *digit_or_exponent != 'e' && *digit_or_exponent != 'E') {
+					goto error;
+				}
 			}
 			if ((min_range_set && (dval < min_range)) || (max_range_set && (dval > max_range))) {
 				goto error;

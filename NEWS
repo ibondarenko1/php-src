@@ -2,6 +2,10 @@ PHP                                                                        NEWS
 |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
 ?? ??? ????, PHP 8.5.16
 
+- Filter:
+  . Fixed FILTER_VALIDATE_FLOAT rejecting zero with a nonzero exponent.
+    (ibondarenko1)
+
 - GD:
   . Fixed imagepng(), imagewebp(), imageavif() and imagejpeg() truncating the
     target file when the quality or speed argument is invalid.
