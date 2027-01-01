@@ -858,7 +858,8 @@ PHP_METHOD(SplObjectStorage, seek)
 		RETURN_THROWS();
 	}
 
-	if (position < 0 || position >= zend_hash_num_elements(&intern->storage)) {
+	uint32_t count = zend_hash_num_elements(&intern->storage);
+	if (position < 0 || position >= count) {
 		zend_throw_exception_ex(spl_ce_OutOfBoundsException, 0, "Seek position " ZEND_LONG_FMT " is out of range", position);
 		RETURN_THROWS();
 	}
@@ -883,10 +884,15 @@ PHP_METHOD(SplObjectStorage, seek)
 				intern->index++;
 			} while (position > intern->index);
 		} else {
-			do {
+			/* Moving backwards requires a valid position, even after a full iteration. */
+			if (intern->index >= count) {
+				zend_hash_internal_pointer_end_ex(&intern->storage, &intern->pos);
+				intern->index = count - 1;
+			}
+			while (position < intern->index) {
 				zend_hash_move_backwards_ex(&intern->storage, &intern->pos);
 				intern->index--;
-			} while (position < intern->index);
+			}
 		}
 	}
 } /* }}} */
